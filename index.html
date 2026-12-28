@@ -6,7 +6,7 @@
 <title>Calc 3D — Saiba quanto custa sua impressão 3D</title>
 <meta name="description" content="Calculadora de custo e preço para impressão 3D em FDM e resina. Some material, energia, desgaste da máquina e falhas, e cobre o preço que deixa margem. Grátis no Android; o programa de Windows vem com o Pro.">
 <link rel="canonical" href="https://axiomcalculator3d.github.io/calc3d/">
-<meta name="theme-color" content="#F3F5F8">
+<meta name="theme-color" content="#FFFAF4">
 <meta name="color-scheme" content="light">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Calc 3D">
@@ -42,457 +42,492 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
 <style>
+/* As cores são as do app, no tema claro de fábrica. */
 :root {
-  --gelo: #F3F5F8;
-  --papel: #FFFFFF;
-  --grafite: #16181D;
-  --cinza: #5A6170;
-  --linha: #E2E5EB;
-  --linha-forte: #CDD2DB;
+  --papel: #FFFAF4;
+  --branco: #FFFFFF;
+  --pele: #FFF1E6;
+  --linha: #F2DFCD;
+  --linha-forte: #E3C7AE;
+  --tinta: #2B1408;
+  --tinta-2: #6B4732;
   --laranja: #EA580C;
   --vermelho: #DC2626;
-  --laranja-texto: #C2410C;
-  --laranja-fundo: #FFF1E8;
-  --fio: linear-gradient(90deg, #06B6D4 0 20%, #3B82F6 20% 40%, #F97316 40% 60%, #8B5CF6 60% 80%, #F43F5E 80% 100%);
-  --fio-vertical: linear-gradient(180deg, #06B6D4 0 20%, #3B82F6 20% 40%, #F97316 40% 60%, #8B5CF6 60% 80%, #F43F5E 80% 100%);
+  --brasa: #C2410C;
+  --acao: linear-gradient(100deg, #EA580C, #DC2626);
+  --aurora:
+    radial-gradient(58% 70% at 88% 4%, rgba(255, 179, 0, .34), transparent 70%),
+    radial-gradient(52% 60% at 6% 34%, rgba(249, 115, 22, .20), transparent 70%),
+    radial-gradient(60% 62% at 74% 98%, rgba(239, 68, 68, .15), transparent 70%);
   --titulo: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --texto: "Figtree", "Segoe UI", system-ui, sans-serif;
-  --numero: "JetBrains Mono", Consolas, ui-monospace, monospace;
-  --largura: 1160px;
-  --raio: 14px;
+  --chega: cubic-bezier(.2, .8, .2, 1);
 }
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--gelo);
-  color: var(--grafite);
-  font: 400 17px/1.6 var(--texto);
-  text-rendering: optimizeLegibility;
-}
-img { display: block; max-width: 100%; height: auto; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; interpolate-size: allow-keywords; }
+body { margin: 0; background: var(--papel); color: var(--tinta); font: 400 18px/1.6 var(--texto); overflow-x: clip; }
+img, canvas { display: block; max-width: 100%; }
+img { height: auto; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--titulo); font-weight: 700; line-height: 1.08; margin: 0; text-wrap: balance; letter-spacing: -0.02em; }
-p { margin: 0; }
-:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; border-radius: 6px; }
-.miolo { width: min(var(--largura), 100% - 32px); margin-inline: auto; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 700; margin: 0; letter-spacing: -.022em; text-wrap: balance; }
+h2 { font-size: clamp(32px, 3.9vw, 50px); line-height: 1.06; }
+p, figure { margin: 0; }
+p { text-wrap: pretty; }
+button, input { font: inherit; color: inherit; }
+section { scroll-margin-top: 72px; }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 3px; border-radius: 10px; }
+.miolo { width: min(1160px, 100% - 40px); margin-inline: auto; }
+.pular { position: absolute; left: 20px; top: -60px; z-index: 30; padding: 10px 16px; border-radius: 10px; background: var(--tinta); color: #fff; }
+.pular:focus { top: 12px; }
 
-/* Botões: o laranja só aparece no que se pode clicar. */
 .botao {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 50px; padding: 0 22px; border-radius: 12px;
-  font: 600 16px/1 var(--texto); text-decoration: none; white-space: nowrap;
-  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; padding: 0 24px; border-radius: 16px;
+  font-weight: 700; font-size: 17px; line-height: 1.2; text-decoration: none; text-align: center; transition: transform .18s var(--chega), box-shadow .18s, border-color .18s;
 }
-.botao svg { width: 20px; height: 20px; flex: none; }
-.botao-principal { color: #fff; background: linear-gradient(100deg, var(--laranja), var(--vermelho)); box-shadow: 0 6px 18px -8px rgba(220, 38, 38, .55); }
-.botao-principal:hover { transform: translateY(-1px); box-shadow: 0 10px 22px -10px rgba(220, 38, 38, .6); }
-.botao-secundario { color: var(--grafite); background: var(--papel); border: 1px solid var(--linha-forte); }
-.botao-secundario:hover { border-color: var(--grafite); }
-.botao:active { transform: translateY(0) scale(.98); }
+.botao svg { width: 21px; height: 21px; flex: none; }
+.botao:hover { transform: translateY(-2px); }
+.botao:active { transform: scale(.97); }
+.botao-principal { color: #fff; background: var(--acao); box-shadow: 0 10px 24px -12px rgba(220, 38, 38, .7); }
+.botao-secundario { background: var(--branco); border: 1.5px solid var(--linha-forte); }
+.botao-secundario:hover { border-color: var(--laranja); }
+.botao-claro { background: #fff; color: var(--brasa); }
 
-/* ===== Topo ===== */
-.cabecalho { position: sticky; top: 0; z-index: 10; background: rgba(243, 245, 248, .92); border-bottom: 1px solid transparent; transition: border-color .2s; }
-.cabecalho.rolou { border-bottom-color: var(--linha); }
-@supports (backdrop-filter: blur(8px)) { .cabecalho { backdrop-filter: blur(8px); } }
-.cabecalho .miolo { display: flex; align-items: center; gap: 28px; height: 68px; }
-.marca { display: flex; align-items: center; gap: 10px; font: 700 19px/1 var(--titulo); text-decoration: none; letter-spacing: -0.01em; }
-.marca img { width: 34px; height: 34px; border-radius: 9px; }
-.menu { display: flex; gap: 24px; margin-left: auto; }
-.menu a { font-size: 15px; font-weight: 500; color: var(--cinza); text-decoration: none; }
-.menu a:hover { color: var(--grafite); }
-.cabecalho .botao { min-height: 40px; padding: 0 16px; font-size: 15px; border-radius: 10px; }
+/* Topo */
+.cabecalho { position: sticky; top: 0; z-index: 20; transition: background .25s, box-shadow .25s; }
+.cabecalho.rolou { background: var(--papel); box-shadow: 0 1px 0 var(--linha); }
+.cabecalho .miolo { display: flex; align-items: center; gap: 32px; height: 72px; }
+.marca { display: inline-flex; align-items: center; gap: 11px; font: 700 21px/1 var(--titulo); letter-spacing: -.015em; text-decoration: none; }
+.marca img { border-radius: 10px; }
+.menu { display: flex; gap: 28px; margin-left: auto; }
+.menu a { font-weight: 600; font-size: 16px; color: var(--tinta-2); text-decoration: none; }
+.menu a:hover { color: var(--brasa); }
+.cabecalho .botao { min-height: 44px; padding: 0 18px; font-size: 16px; border-radius: 14px; }
 
-/* ===== Abertura ===== */
-.abertura { padding: 56px 0 88px; overflow: hidden; }
-.abertura .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 56px; align-items: center; }
-.abertura h1 { font-size: clamp(40px, 5.2vw, 64px); max-width: 12ch; }
-.abertura .apoio { margin-top: 22px; font-size: 19px; color: var(--cinza); max-width: 34em; }
-.fio-desenhado { margin-top: 30px; height: 4px; width: min(320px, 70%); border-radius: 4px; background: var(--fio); transform-origin: left center; animation: puxar 1.1s cubic-bezier(.2, .8, .2, 1) .15s both; }
-@keyframes puxar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.nota-acoes { margin-top: 14px; font-size: 14px; color: var(--cinza); }
+/* Abertura: a peça sai da impressora enquanto a conta soma ao lado */
+.abertura { margin-top: -72px; padding: 72px 0 72px; background: linear-gradient(0deg, var(--papel), rgba(255, 250, 244, 0) 180px), var(--aurora), var(--papel); }
+.abertura .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.42fr); gap: 40px; align-items: center; min-height: min(760px, 100vh - 72px); }
+h1 { font-size: clamp(42px, 4.7vw, 64px); line-height: 1.02; }
+.apoio { margin-top: 24px; font-size: 20px; line-height: 1.5; color: var(--tinta-2); max-width: 24em; }
+.acoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.bancada { display: grid; grid-template-columns: minmax(0, 1fr) 336px; gap: 8px 20px; align-items: end; padding-top: 24px; }
+.impressora { position: relative; align-self: stretch; min-height: 480px; }
+.impressora canvas { position: absolute; left: -56px; top: -24px; width: calc(100% + 88px); max-width: none; height: calc(100% + 104px); pointer-events: none; }
+.nota-conta { grid-column: 1 / -1; margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--tinta-2); text-align: right; text-wrap: balance; justify-self: end; max-width: 40em; }
 
-.vitrine { position: relative; padding: 0 0 56px 64px; }
-.janela { border-radius: 12px; background: var(--papel); border: 1px solid var(--linha-forte); box-shadow: 0 30px 60px -30px rgba(22, 24, 29, .35); overflow: hidden; }
-.janela-barra { display: flex; align-items: center; height: 30px; padding-left: 12px; border-bottom: 1px solid var(--linha); font-size: 12px; color: var(--cinza); }
-.janela-barra img { width: 14px; height: 14px; border-radius: 3px; margin-right: 8px; }
-.janela-barra span { margin-left: auto; display: flex; height: 100%; }
-.janela-barra i { width: 42px; display: grid; place-items: center; font-style: normal; font-size: 13px; color: var(--cinza); }
-.celular { position: absolute; left: 0; bottom: 0; width: 31%; padding: 7px; background: #1C1E24; border-radius: 30px; box-shadow: 0 30px 50px -24px rgba(22, 24, 29, .5); }
-.celular img { border-radius: 24px; }
+.conta { padding: 22px; border-radius: 22px; background: var(--branco); border: 1px solid var(--linha); box-shadow: 0 30px 60px -36px rgba(122, 52, 16, .5); }
+.conta-topo { display: flex; align-items: center; justify-content: space-between; }
+.conta h2 { font-size: 22px; }
+.de-novo { width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; border-radius: 14px; background: none; display: grid; place-items: center; color: var(--brasa); cursor: pointer; }
+.de-novo:hover { background: var(--pele); }
+.de-novo svg { width: 21px; height: 21px; transition: transform .5s var(--chega); }
+.de-novo:active svg { transform: rotate(180deg); transition: none; }
+.controle { display: grid; grid-template-columns: 1fr auto; margin-top: 12px; font-size: 16px; line-height: 1.3; }
+.controle label { color: var(--tinta-2); }
+.controle output { font-weight: 700; font-variant-numeric: tabular-nums; }
+.controle input { grid-column: 1 / -1; width: 100%; height: 30px; margin: 0; background: none; appearance: none; -webkit-appearance: none; cursor: pointer; --ate: 30%; }
+.controle input::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #F59E0B, #DC2626) 0 / var(--ate) 100% no-repeat, #F4DFCF; }
+.controle input::-moz-range-track { height: 6px; border-radius: 6px; background: linear-gradient(90deg, #F59E0B, #DC2626) 0 / var(--ate) 100% no-repeat, #F4DFCF; }
+.controle input::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle, var(--laranja) 0 5px, #fff 5.6px); box-shadow: 0 0 0 3px #F6CDB4; }
+.controle input::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: radial-gradient(circle, var(--laranja) 0 5px, #fff 5.6px); box-shadow: 0 0 0 3px #F6CDB4; }
+.faixa { display: flex; gap: 2px; height: 12px; margin-top: 16px; border-radius: 6px; overflow: hidden; background: var(--pele); }
+.faixa i { flex: 0 1 auto; width: 0; min-width: 0; }
+.faixa i:nth-child(1), .linhas dt:nth-of-type(1)::before { background: #E5A000; }
+.faixa i:nth-child(2), .linhas dt:nth-of-type(2)::before { background: #EA580C; }
+.faixa i:nth-child(3), .linhas dt:nth-of-type(3)::before { background: #DC2626; }
+.faixa i:nth-child(4), .linhas dt:nth-of-type(4)::before { background: #8E1D12; }
+.faixa i:nth-child(5), .linhas dt:nth-of-type(5)::before { background: #1FA3B0; }
+.linhas { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; margin: 12px 0 0; font-size: 16px; line-height: 1.5; }
+.linhas dt { display: flex; align-items: center; gap: 10px; color: var(--tinta-2); }
+.linhas dt::before { content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.linhas dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.linhas dt:last-of-type, .linhas dd:last-of-type { font-weight: 700; color: var(--tinta); }
+.preco { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding: 14px 16px; white-space: nowrap; border-radius: 16px; color: #fff; background: linear-gradient(100deg, #C81E1E, #D9480F 62%, #E0660B); }
+.preco span { font-weight: 600; font-size: 16px; }
+.preco strong { font: 700 27px/1.1 var(--titulo); font-variant-numeric: tabular-nums; }
+.preco.pronto { animation: pronto .55s var(--chega); }
+@keyframes pronto { 35% { transform: scale(1.055); } }
 
-/* ===== Seções ===== */
-section { scroll-margin-top: 80px; }
-.secao { padding: 96px 0; }
-.secao-papel { background: var(--papel); border-block: 1px solid var(--linha); }
-.cabeca-secao { max-width: 640px; }
-.cabeca-secao h2 { font-size: clamp(32px, 3.6vw, 44px); }
-.cabeca-secao p { margin-top: 16px; font-size: 18px; color: var(--cinza); }
+/* O caminho da peça: o texto sobe, o celular fica e troca de tela */
+.caminho { padding: 112px 0 40px; }
+.cabeca { max-width: 660px; }
+.cabeca p { margin-top: 18px; font-size: 20px; line-height: 1.5; color: var(--tinta-2); }
+.trilha { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); gap: 64px; margin-top: 24px; --alto: clamp(440px, 100vh - 136px, 680px); }
+.passos { list-style: none; margin: 0; padding: 0 0 72px; position: relative; --feito: 0; }
+.passos::before, .passos::after { content: ""; position: absolute; left: 21px; top: 0; bottom: 0; width: 4px; border-radius: 4px; }
+.passos::before { background: var(--linha); }
+.passos::after { background: linear-gradient(180deg, #F59E0B, #EA580C 45%, #DC2626); transform: scaleY(var(--feito)); transform-origin: top; }
+.passo { position: relative; padding-left: 78px; min-height: calc(var(--alto) * .92); display: flex; flex-direction: column; justify-content: center; }
+.passo::before { content: attr(data-passo); position: absolute; z-index: 1; left: 0; top: 50%; width: 46px; height: 46px; margin-top: -66px; border-radius: 50%; display: grid; place-items: center; background: var(--branco); border: 2px solid var(--linha-forte); font: 700 20px/1 var(--titulo); transition: background .35s, color .35s, border-color .35s, transform .35s var(--chega); }
+.passo.feito::before { background: var(--laranja); border-color: var(--laranja); color: #fff; }
+.passo.ativo::before { transform: scale(1.12); box-shadow: 0 0 0 6px rgba(234, 88, 12, .16); }
+.passo h3 { font-size: clamp(27px, 2.7vw, 36px); line-height: 1.1; }
+.passo p { margin-top: 14px; font-size: 19px; line-height: 1.55; color: var(--tinta-2); max-width: 25em; }
+.passo .aviso-passo { font-size: 16px; color: var(--brasa); font-weight: 600; }
+.quadro { display: none; }
 
-/* ===== Como funciona: o fio de filamento liga os passos, como na Calculadora ===== */
-.passos { list-style: none; margin: 56px 0 0; padding: 0; position: relative; }
-.passos::before { content: ""; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 4px; border-radius: 4px; background: var(--fio-vertical); }
-.passo { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) minmax(0, 420px); gap: 0 32px; padding: 0 0 56px; align-items: start; }
-.passo:last-child { padding-bottom: 0; }
-.no { position: relative; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); border: 2px solid var(--grafite); font: 700 18px/1 var(--titulo); }
-.passo h3 { font-size: 26px; padding-top: 8px; }
-.passo .explica { margin-top: 10px; color: var(--cinza); max-width: 30em; }
-.conta { background: var(--gelo); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px 20px; font: 500 14px/1.5 var(--numero); font-variant-numeric: tabular-nums; }
-.conta dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 18px; }
-.conta dt { color: var(--cinza); }
-.conta dd { margin: 0; text-align: right; }
-.conta .soma { border-top: 1px dashed var(--linha-forte); padding-top: 8px; margin-top: 4px; color: var(--grafite); font-weight: 600; }
-.conta .preco { color: var(--laranja-texto); font-size: 18px; }
-.conta .arquivo { display: block; color: var(--grafite); font-weight: 600; margin-bottom: 8px; word-break: break-all; }
-.legenda-exemplo { margin-top: 28px; font-size: 14px; color: var(--cinza); }
+.fone { padding: 9px; border-radius: 38px; background: #1F110A; box-shadow: 0 36px 60px -30px rgba(74, 28, 6, .6); overflow: hidden; }
+.fone img { border-radius: 30px; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.folha { border-radius: 8px; box-shadow: 0 26px 50px -24px rgba(74, 28, 6, .5); background: #fff; }
+.palco { position: sticky; top: calc(72px + (100vh - 72px - var(--alto)) / 2); height: var(--alto); border-radius: 28px; overflow: hidden; background: var(--aurora), var(--pele); }
+.palco > * { position: absolute; top: 5%; left: 50%; transition: transform .75s var(--chega), opacity .45s; }
+.palco .fone { height: 90%; aspect-ratio: 738 / 1618; }
+.palco .fone-principal { transform: translateX(-50%); }
+/* O vidro recorta por dentro da moldura: a tela que sai não aparece por cima dela. */
+.vidro { position: absolute; inset: 9px; border-radius: 30px; overflow: hidden; background: var(--papel); }
+.palco .fone-principal img { position: absolute; inset: 0; border-radius: 0; transform: translateX(101%); transition: transform .6s var(--chega); }
+.palco .fone-principal img.passou { transform: translateX(-101%); }
+.palco .fone-principal img.agora { transform: none; }
+.palco .folha { height: 62%; width: auto; top: 19%; opacity: 0; transform: translateX(-50%) scale(.9); }
+.palco .fone-loja { opacity: 0; transform: translateX(-50%) scale(.9); }
+.palco[data-passo="2"] .fone-principal, .palco[data-passo="4"] .fone-principal { transform: translateX(-94%); }
+.palco[data-passo="2"] .folha { opacity: 1; transform: translateX(6%) rotate(3deg); }
+.palco[data-passo="4"] .fone-loja { opacity: 1; transform: translateX(-2%) scale(.88); }
 
-/* ===== Recursos ===== */
-.recursos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 48px; margin-top: 56px; }
-.recurso { padding-top: 18px; border-top: 1px solid var(--linha-forte); }
-.recurso h3 { font-size: 21px; }
-.recurso p { margin-top: 8px; color: var(--cinza); font-size: 16px; }
+/* Windows */
+.windows { margin-top: 72px; padding: 80px 0 96px; background: var(--pele); }
+.cabeca-dupla { display: flex; align-items: end; justify-content: space-between; gap: 32px 48px; flex-wrap: wrap; }
+.baixar p { margin-top: 10px; font-size: 15px; color: var(--tinta-2); }
+.abas { position: relative; display: inline-flex; gap: 4px; margin-top: 32px; padding: 5px; border-radius: 18px; background: #F9DFCB; max-width: 100%; }
+.abas button { position: relative; min-height: 46px; padding: 0 22px; border: 0; border-radius: 14px; background: none; font-weight: 700; font-size: 16px; color: var(--tinta-2); cursor: pointer; transition: color .25s; white-space: nowrap; }
+.abas button[aria-selected="true"] { color: #fff; }
+.abas .marcador { position: absolute; left: 0; top: 5px; height: 46px; width: 100px; border-radius: 14px; background: var(--acao); transition: transform .45s var(--chega), width .45s var(--chega); }
+.telas { display: grid; margin-top: 20px; }
+.telas figure { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: scale(.975); transition: opacity .35s, transform .6s var(--chega), visibility 0s .35s; }
+.telas figure.ativa { opacity: 1; visibility: visible; transform: none; transition: opacity .35s, transform .6s var(--chega); }
+.telas img { width: 100%; border-radius: 16px; border: 1px solid var(--linha-forte); box-shadow: 0 50px 80px -50px rgba(122, 52, 16, .6); }
+figcaption { margin-top: 20px; font-size: 18px; color: var(--tinta-2); }
+figcaption b { color: var(--tinta); }
 
-.recursos-area { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1.22fr); gap: 56px; margin-top: 56px; align-items: start; }
-.recursos-area .recursos { margin-top: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-figure { margin: 0; }
-figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
-.folha { border-radius: 8px; background: var(--papel); border: 1px solid var(--linha-forte); box-shadow: 0 30px 50px -30px rgba(22, 24, 29, .35); overflow: hidden; }
+details summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-weight: 700; }
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: ""; flex: none; width: 11px; height: 11px; margin: -5px 5px 0 0; border: solid var(--laranja); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); transition: transform .3s var(--chega), margin .3s; }
+details[open] summary::after { transform: rotate(-135deg); margin-top: 5px; }
+details::details-content { height: 0; overflow: clip; transition: height .35s var(--chega), content-visibility .35s allow-discrete; }
+details[open]::details-content { height: auto; }
+.instalar { margin-top: 32px; padding: 0 24px; border-radius: 18px; background: var(--branco); border: 1px solid var(--linha); }
+.instalar summary { min-height: 62px; }
+.instalar ol { margin: 0; padding: 4px 0 24px 22px; display: grid; gap: 10px; color: var(--tinta-2); font-size: 17px; max-width: 62em; }
+.instalar b { color: var(--tinta); }
 
-/* ===== Windows ===== */
-.windows .miolo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: start; }
-.galeria { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.galeria .larga { grid-column: 1 / -1; }
-.lista-windows { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
-.lista-windows li { position: relative; padding-left: 22px; }
-.lista-windows li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 4px; border-radius: 2px; background: var(--laranja); }
-.baixar { padding: 28px; border-radius: 18px; background: var(--gelo); border: 1px solid var(--linha); }
-.baixar h3 { font-size: 24px; }
-.baixar .versao { margin-top: 6px; font: 500 14px/1.4 var(--numero); color: var(--cinza); }
-.baixar .botao { margin-top: 20px; }
-.baixar .requer { margin-top: 14px; font-size: 14px; color: var(--cinza); }
-.instalar { margin: 24px 0 0; padding: 0; list-style: none; counter-reset: etapa; display: grid; gap: 10px; }
-.instalar li { counter-increment: etapa; display: grid; grid-template-columns: 26px 1fr; gap: 10px; font-size: 15px; color: var(--cinza); }
-.instalar li::before { content: counter(etapa); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); border: 1px solid var(--linha-forte); color: var(--grafite); font: 600 13px/1 var(--texto); }
-.instalar b { color: var(--grafite); font-weight: 600; }
-.aviso-windows { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--laranja-fundo); color: #7C2D12; font-size: 14px; }
+/* Planos */
+.planos { padding: 112px 0 104px; }
+.planos table { width: 100%; margin-top: 48px; border-collapse: separate; border-spacing: 0; }
+.planos th, .planos td { padding: 15px 20px; text-align: center; font-weight: 500; border-bottom: 1px solid var(--linha); }
+.planos th[scope="row"] { text-align: left; padding-left: 0; font-weight: 600; }
+.planos td { color: var(--tinta-2); width: 23%; }
+.planos thead td, .planos tfoot td { border: 0; }
+.planos thead th { padding-block: 26px 20px; }
+.planos thead span { display: block; font: 700 28px/1.1 var(--titulo); }
+.planos thead small { display: block; margin-top: 6px; font-size: 16px; color: var(--tinta-2); }
+.planos .pro { background: var(--pele); color: var(--tinta); font-weight: 700; border-color: #F6D9C3; }
+.planos thead .pro { border-radius: 22px 22px 0 0; }
+.planos tfoot .pro { border-radius: 0 0 22px 22px; }
+.planos tfoot td { padding-block: 24px; }
+.planos svg { width: 24px; height: 24px; margin: 0 auto; display: block; color: var(--laranja); }
+.planos .nao { display: inline-block; width: 14px; height: 2.5px; border-radius: 2px; background: var(--linha-forte); vertical-align: middle; }
+.letra-miuda { margin-top: 24px; font-size: 16px; color: var(--tinta-2); max-width: 46em; }
 
-/* ===== Planos ===== */
-.planos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; margin-top: 56px; }
-.plano { padding: 32px; border-radius: 18px; background: var(--papel); border: 1px solid var(--linha-forte); display: flex; flex-direction: column; }
-.plano-pro { border: 2px solid var(--laranja); }
-.plano h3 { font-size: 28px; }
-.plano .resumo { margin-top: 8px; color: var(--cinza); }
-.plano ul { list-style: none; padding: 0; margin: 24px 0 28px; display: grid; gap: 12px; }
-.plano li { display: grid; grid-template-columns: 20px 1fr; gap: 10px; }
-.plano li svg { width: 20px; height: 20px; margin-top: 3px; color: var(--laranja); }
-.plano .botao { margin-top: auto; align-self: flex-start; }
-.plano .letra-miuda { margin-top: 14px; font-size: 14px; color: var(--cinza); }
+/* Dúvidas */
+.perguntas { padding: 0 0 104px; }
+.perguntas .miolo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); gap: 56px; align-items: start; }
+.perguntas .cabeca { position: sticky; top: 104px; }
+.perguntas .cabeca p { font-size: 18px; }
+.duvidas details { border-bottom: 1px solid var(--linha); }
+.duvidas summary { padding: 22px 0; font-size: 20px; line-height: 1.3; }
+.duvidas details p { padding: 0 48px 24px 0; color: var(--tinta-2); }
 
-/* ===== Dúvidas ===== */
-.duvidas { margin-top: 48px; max-width: 820px; border-top: 1px solid var(--linha-forte); }
-.duvidas details { border-bottom: 1px solid var(--linha-forte); }
-.duvidas summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; gap: 24px; padding: 22px 0; font: 600 19px/1.3 var(--texto); }
-.duvidas summary::-webkit-details-marker { display: none; }
-.duvidas summary::after { content: ""; flex: none; width: 12px; height: 12px; margin-top: 4px; border-right: 2px solid var(--cinza); border-bottom: 2px solid var(--cinza); transform: rotate(45deg); transition: transform .2s; }
-.duvidas details[open] summary::after { transform: rotate(-135deg); margin-top: 10px; }
-.duvidas details p { padding: 0 40px 24px 0; color: var(--cinza); max-width: 44em; }
+/* Fim */
+.fecho-caixa { padding: 64px; border-radius: 28px; color: #fff; background: linear-gradient(105deg, #C81E1E, #D9480F 58%, #E9730C); display: flex; flex-wrap: wrap; gap: 28px 40px; align-items: center; justify-content: space-between; }
+.fecho-caixa h2 { max-width: 13em; }
+.rodape { padding: 64px 0 48px; font-size: 16px; color: var(--tinta-2); }
+.rodape .miolo { display: flex; flex-wrap: wrap; gap: 28px 48px; justify-content: space-between; align-items: flex-start; }
+.rodape .marca { color: var(--tinta); }
+.rodape .marca + p { margin-top: 12px; max-width: 20em; }
+.rodape nav { display: flex; flex-wrap: wrap; gap: 6px 26px; max-width: 30em; }
+.rodape nav a { text-decoration: none; padding: 4px 0; }
+.rodape nav a:hover { color: var(--brasa); text-decoration: underline; }
 
-/* ===== Fim ===== */
-.chamada { padding: 96px 0; }
-.chamada h2 { font-size: clamp(32px, 3.6vw, 44px); max-width: 16ch; }
-.rodape { padding: 0 0 48px; font-size: 14px; color: var(--cinza); }
-.rodape .miolo { display: flex; flex-wrap: wrap; gap: 24px 40px; align-items: flex-start; justify-content: space-between; }
-.rodape .fio-rodape { width: 100%; height: 3px; border-radius: 3px; background: var(--fio); margin-bottom: 16px; }
-.rodape nav { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.rodape a { text-decoration: none; }
-.rodape a:hover { color: var(--grafite); text-decoration: underline; }
-.rodape .marca { color: var(--grafite); }
-.rodape .marca + p { margin-top: 10px; }
-
-/* ===== Telas menores ===== */
-@media (max-width: 980px) {
+@media (max-width: 1120px) {
+  .abertura .miolo { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: 40px; }
+  .chamado { max-width: 680px; }
+  .nota-conta { text-align: left; justify-self: start; }
+}
+@media (max-width: 900px) {
   .menu { display: none; }
-  .cabecalho .botao-secundario { margin-left: auto; }
-  .abertura .miolo, .windows .miolo { grid-template-columns: minmax(0, 1fr); }
-  .abertura { padding-top: 32px; }
-  .vitrine { padding-left: 0; padding-bottom: 0; max-width: 640px; }
-  .celular { width: 28%; left: auto; right: -8px; bottom: -24px; }
-  .passo { grid-template-columns: 46px minmax(0, 1fr); }
-  .passo .conta { grid-column: 2; margin-top: 18px; }
-  .recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recursos-area { grid-template-columns: minmax(0, 1fr); }
-  .folha-figura { max-width: 420px; }
-  .galeria { grid-template-columns: minmax(0, 1fr); }
+  .cabecalho .botao { margin-left: auto; }
+  .caminho { padding: 88px 0 0; }
+  .trilha { display: block; margin-top: 48px; }
+  .palco { display: none; }
+  .passos { padding: 0; }
+  .passo { min-height: 0; padding: 0 0 56px 66px; display: block; }
+  .passo::before { top: 0; margin-top: -4px; }
+  .quadro { display: flex; justify-content: center; margin: 24px 0 0 -66px; height: 440px; padding: 32px 16px 0; border-radius: 24px; overflow: hidden; background: var(--aurora), var(--pele); position: relative; z-index: 1; }
+  .fone img { height: auto; }
+  .quadro .fone { width: 250px; flex: none; align-self: flex-start; }
+  .quadro.com-par { gap: 14px; justify-content: flex-start; }
+  .quadro.com-par .fone { width: 210px; }
+  .quadro .folha { width: 250px; height: auto; align-self: flex-start; margin-top: 36px; transform: rotate(3deg); }
+  .quadro .fone-loja { margin-top: 36px; }
+  .windows { margin-top: 32px; padding: 80px 0; }
+  .planos { padding: 88px 0 80px; }
+  .perguntas { padding-bottom: 80px; }
+  .perguntas .miolo { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .perguntas .cabeca { position: static; }
 }
 @media (max-width: 640px) {
-  body { font-size: 16px; }
-  .cabecalho .botao-secundario { display: none; }
-  .cabecalho .botao-principal { margin-left: auto; }
-  .vitrine .janela { display: none; }
-  .celular { position: relative; right: auto; bottom: auto; width: min(280px, 78%); margin: 8px auto 0; }
-  .secao, .chamada { padding: 72px 0; }
-  .recursos, .recursos-area .recursos, .planos { grid-template-columns: minmax(0, 1fr); }
-  .plano, .baixar { padding: 24px; }
-  .acoes .botao { width: 100%; }
+  body { font-size: 17px; }
+  .abertura { padding-bottom: 56px; }
+  .abertura .miolo { padding-top: 24px; gap: 16px; }
+  .apoio { font-size: 18px; margin-top: 18px; }
+  .acoes { margin-top: 24px; }
+  .acoes .botao, .baixar .botao { width: 100%; }
+  .bancada { grid-template-columns: minmax(0, 1fr); }
+  .impressora { min-height: 340px; margin-bottom: 20px; }
+  .impressora canvas { left: 0; top: 0; width: 100%; height: calc(100% + 24px); }
+  .cabeca p { font-size: 18px; }
+  .passo p { font-size: 17px; }
+  .quadro.com-par .fone { width: 190px; } .quadro .folha { width: 210px; margin-right: -60px; } .quadro .fone-loja { margin-right: -60px; }
+  .abas { display: flex; }
+  .abas button { flex: 1 1 auto; padding: 0 4px; font-size: 14.5px; }
+  .telas img { border-radius: 10px; }
+  .planos table { table-layout: fixed; }
+  .planos th, .planos td { padding: 13px 6px; font-size: 16px; line-height: 1.35; }
+  .planos td { width: 27%; }
+  .planos thead td { width: 46%; }
+  .planos thead span { font-size: 23px; } .planos thead small { font-size: 14px; line-height: 1.3; }
+  .planos tfoot .botao { padding: 0 12px; min-height: 48px; font-size: 15px; }
   .duvidas details p { padding-right: 0; }
+  .fecho-caixa { padding: 40px 28px; }
+  .fecho-caixa .botao { width: 100%; padding: 0 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .fio-desenhado { animation: none; }
-  .botao { transition: none; }
+  .botao, .de-novo svg, .preco, .passo::before, details summary::after, details::details-content, .abas .marcador { transition: none !important; animation: none !important; }
+  .botao:hover { transform: none; }
+  /* As telas trocam no lugar, sem deslizar. */
+  .palco > * { transition: opacity .4s; }
+  .palco .fone-principal img { transform: none !important; opacity: 0; transition: opacity .4s; }
+  .palco .fone-principal img.agora { opacity: 1; }
+  .telas figure { transform: none; transition: opacity .35s, visibility 0s .35s; }
 }
 </style>
 </head>
 <body>
 
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
 <header class="cabecalho" id="cabecalho">
   <div class="miolo">
-    <a class="marca" href="#inicio"><img src="assets/icone-512.png" alt="" width="34" height="34">Calc 3D</a>
+    <a class="marca" href="#inicio"><img src="assets/icone-512.png" alt="" width="36" height="36">Calc 3D</a>
     <nav class="menu" aria-label="Seções">
-      <a href="#como">Como funciona</a>
-      <a href="#recursos">Recursos</a>
+      <a href="#caminho">Como funciona</a>
       <a href="#windows">Windows</a>
       <a href="#planos">Planos</a>
       <a href="#duvidas">Dúvidas</a>
     </nav>
-    <a class="botao botao-secundario" href="#windows">Windows</a>
     <a class="botao botao-principal" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Instalar grátis</a>
   </div>
 </header>
 
-<main>
+<main id="conteudo">
   <section class="abertura" id="inicio">
     <div class="miolo">
-      <div>
+      <div class="chamado">
         <h1>Saiba o preço certo de cada impressão 3D.</h1>
-        <p class="apoio">Digite o peso e o tempo, ou abra o arquivo do fatiador. O Calc 3D soma material, energia, desgaste da máquina e falhas, e mostra o preço que deixa margem para você.</p>
-        <div class="fio-desenhado" aria-hidden="true"></div>
+        <p class="apoio">O Calc 3D soma material, energia, desgaste da máquina e falhas, e mostra por quanto vender para sobrar lucro.</p>
         <div class="acoes">
           <a class="botao botao-principal" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2a1.5 1.5 0 0 0-.6 1.2v17.2a1.5 1.5 0 0 0 .6 1.2l9.7-9.8zm10.8 10.9 2.6 2.6-11 6.3zm4.1-4.1 2.8 1.6a1.6 1.6 0 0 1 0 2.8l-2.8 1.6-2.9-3zM6 1.9l11 6.3-2.6 2.6z"/></svg>
-            Instalar grátis no Google Play
+            Instalar grátis
           </a>
-          <a class="botao botao-secundario" href="https://github.com/axiomcalculator3d/calc3d/releases/latest/download/Calc3D-Setup.exe">
+          <a class="botao botao-secundario" href="#windows">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.1 10.4 4v7.2H3zm8.3-1.2L21 2.5v8.7h-9.7zM3 12.8h7.4V20L3 18.9zm8.3 0H21v8.7l-9.7-1.4z"/></svg>
+            Ver para Windows
+          </a>
+        </div>
+      </div>
+
+      <div class="bancada">
+        <div class="impressora">
+          <canvas id="peca" role="img" aria-label="Um vaso espiral turquesa sendo impresso camada por camada"></canvas>
+          <canvas id="bico" aria-hidden="true"></canvas>
+        </div>
+
+        <form class="conta" id="conta" onsubmit="return false">
+          <div class="conta-topo">
+            <h2>Vaso espiral</h2>
+            <button type="button" class="de-novo" id="de-novo" aria-label="Imprimir de novo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6"/></svg>
+            </button>
+          </div>
+
+          <div class="controle"><label for="peso">Peso</label><output id="v-peso" for="peso">120 g</output><input id="peso" type="range" min="10" max="600" step="5" value="120"></div>
+          <div class="controle"><label for="tempo">Tempo</label><output id="v-tempo" for="tempo">5h</output><input id="tempo" type="range" min="0.5" max="40" step="0.5" value="5"></div>
+          <div class="controle"><label for="margem">Margem</label><output id="v-margem" for="margem">40%</output><input id="margem" type="range" min="0" max="200" step="5" value="40"></div>
+
+          <div class="faixa" id="faixa" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <dl class="linhas">
+            <dt>Material</dt><dd id="r-material">R$ 18,00</dd>
+            <dt>Energia</dt><dd id="r-energia">R$ 0,94</dd>
+            <dt>Desgaste da máquina</dt><dd id="r-desgaste">R$ 2,25</dd>
+            <dt>Reserva para falhas</dt><dd id="r-falhas">R$ 2,12</dd>
+            <dt>Lucro</dt><dd id="r-lucro">R$ 9,32</dd>
+          </dl>
+          <div class="preco" id="preco"><span>Preço de venda</span><strong id="r-preco">R$ 32,63</strong></div>
+        </form>
+        <p class="nota-conta">Mexa nos controles: a conta é a mesma do app, com filamento a R$ 150 o quilo e a impressora que já vem cadastrada.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="caminho" id="caminho">
+    <div class="miolo">
+      <div class="cabeca">
+        <h2>O caminho de uma peça</h2>
+        <p>Da primeira conta ao lucro no fim do mês, a peça segue no mesmo app. Você não digita nada duas vezes.</p>
+      </div>
+
+      <div class="trilha">
+        <ol class="passos" id="passos">
+          <li class="passo" data-passo="1">
+            <h3>Calcule</h3>
+            <p>Digite o peso e o tempo, ou abra o arquivo do fatiador. O custo aparece linha por linha, com a impressora e o material que você cadastrou.</p>
+            <figure class="quadro"><div class="fone"><img src="assets/tela-calculadora.jpg" width="720" height="1600" loading="lazy" alt="A Calculadora com o vaso de 120 gramas e 5 horas, preço de R$ 32,63 e lucro de R$ 9,32."></div></figure>
+          </li>
+          <li class="passo" data-passo="2">
+            <h3>Mande o orçamento</h3>
+            <p>O cálculo vira um PDF com o nome e o logo do seu negócio, pronto para enviar pelo WhatsApp. O cliente vê o preço, nunca o seu custo.</p>
+            <figure class="quadro com-par"><div class="fone"><img src="assets/tela-orcamentos.jpg" width="720" height="1600" loading="lazy" alt="A lista de orçamentos salvos, com o vaso espiral no topo."></div><img class="folha" src="assets/orcamento.jpg" width="900" height="1273" loading="lazy" alt="O orçamento do vaso em PDF, com o valor total de R$ 32,63."></figure>
+          </li>
+          <li class="passo" data-passo="3">
+            <h3>Acompanhe o pedido</h3>
+            <p>Cada encomenda mostra em que etapa está, da impressão à pintura e ao envio, com a data prometida ao cliente.</p>
+            <figure class="quadro"><div class="fone"><img src="assets/tela-pedidos.jpg" width="720" height="1600" loading="lazy" alt="Três pedidos em andamento: um pronto para envio, um em impressão e um em pintura."></div></figure>
+          </li>
+          <li class="passo" data-passo="4">
+            <h3>Venda o que está pronto</h3>
+            <p>O estoque guarda foto, quantidade e preço. Com o Pro, ele vira uma loja na internet, e o pedido chega no seu WhatsApp.</p>
+            <p class="aviso-passo">A loja já funciona no Windows e chega ao celular na versão 3.2.</p>
+            <figure class="quadro com-par"><div class="fone"><img src="assets/tela-estoque.jpg" width="720" height="1600" loading="lazy" alt="O estoque com quatro produtos, cada um com foto, preço e custo."></div><div class="fone fone-loja"><img src="assets/tela-loja.jpg" width="720" height="1600" loading="lazy" alt="A loja na internet, com o vaso espiral em destaque por R$ 32,63."></div></figure>
+          </li>
+          <li class="passo" data-passo="5">
+            <h3>Veja o que sobrou</h3>
+            <p>O Caixa junta vendas, despesas e custo de produção, e mostra o lucro do mês. Dá para levar tudo para uma planilha.</p>
+            <figure class="quadro"><div class="fone"><img src="assets/tela-caixa.jpg" width="720" height="1600" loading="lazy" alt="O Caixa de dezembro, com saldo de R$ 655,23, o que entrou, o que saiu e o lucro líquido."></div></figure>
+          </li>
+        </ol>
+
+        <div class="palco" id="palco" data-passo="1" aria-hidden="true">
+          <div class="fone fone-loja" data-par="4"><img src="assets/tela-loja.jpg" width="720" height="1600" loading="lazy" alt=""></div>
+          <img class="folha" data-par="2" src="assets/orcamento.jpg" width="900" height="1273" loading="lazy" alt="">
+          <div class="fone fone-principal"><div class="vidro">
+            <img data-tela="1" class="agora" src="assets/tela-calculadora.jpg" width="720" height="1600" loading="lazy" alt="">
+            <img data-tela="2" src="assets/tela-orcamentos.jpg" width="720" height="1600" loading="lazy" alt="">
+            <img data-tela="3" src="assets/tela-pedidos.jpg" width="720" height="1600" loading="lazy" alt="">
+            <img data-tela="4" src="assets/tela-estoque.jpg" width="720" height="1600" loading="lazy" alt="">
+            <img data-tela="5" src="assets/tela-caixa.jpg" width="720" height="1600" loading="lazy" alt="">
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="windows" id="windows">
+    <div class="miolo">
+      <div class="cabeca-dupla">
+        <div class="cabeca">
+          <h2>No computador, com a tela inteira</h2>
+          <p>O programa de Windows vem com o Pro e usa os mesmos dados do celular.</p>
+        </div>
+        <div class="baixar">
+          <a class="botao botao-principal" href="https://github.com/axiomcalculator3d/calc3d/releases/latest/download/Calc3D-Setup.exe">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
             Baixar para Windows
           </a>
+          <p>Versão 3.2.1, 119 MB. Windows 10 e 11, 64 bits.</p>
         </div>
-        <p class="nota-acoes">O app de celular é grátis. O programa de Windows é liberado para quem tem o Pro.</p>
       </div>
 
-      <div class="vitrine">
-        <div class="janela">
-          <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Calc 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-          <img src="assets/programa-calculadora.png" width="1440" height="900" alt="O programa de Windows com três arquivos do fatiador anexados, cada um com material, impressora e custo, e o preço de venda à direita.">
-        </div>
-        <div class="celular">
-          <img src="assets/celular-calculadora.png" width="1080" height="2400" alt="O app no celular, com um vaso de 120 gramas e 5 horas e o preço de varejo de R$ 32,63.">
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao secao-papel" id="como">
-    <div class="miolo">
-      <div class="cabeca-secao">
-        <h2>Do arquivo ao preço em três passos</h2>
-        <p>O mesmo caminho que a Calculadora faz na tela, com a conta à mostra.</p>
+      <div class="abas" id="abas" role="tablist" aria-label="Telas do programa">
+        <span class="marcador" aria-hidden="true"></span>
+        <button type="button" role="tab" id="aba-oficina" aria-controls="tela-oficina" aria-selected="true">Oficina 3D</button>
+        <button type="button" role="tab" id="aba-calculadora" aria-controls="tela-calculadora" aria-selected="false" tabindex="-1">Calculadora</button>
+        <button type="button" role="tab" id="aba-vendas" aria-controls="tela-vendas" aria-selected="false" tabindex="-1">Caixa</button>
+        <button type="button" role="tab" id="aba-editor" aria-controls="tela-editor" aria-selected="false" tabindex="-1">Orçamento</button>
       </div>
 
-      <ol class="passos">
-        <li class="passo">
-          <div class="no">1</div>
-          <div>
-            <h3>Diga o que vai imprimir</h3>
-            <p class="explica">Digite o peso e o tempo, ou abra o arquivo que o fatiador gerou. No programa de Windows, vários arquivos de uma vez: cada um vira uma peça do orçamento.</p>
-          </div>
-          <div class="conta">
-            <span class="arquivo">Cabeca-dragao.gcode</span>
-            <dl>
-              <dt>Filamento</dt><dd>438,34 g</dd>
-              <dt>Tempo</dt><dd>25h39</dd>
-            </dl>
-          </div>
-        </li>
-        <li class="passo">
-          <div class="no">2</div>
-          <div>
-            <h3>Veja cada parte do custo</h3>
-            <p class="explica">Material, energia, desgaste da máquina e a reserva para falhas, linha por linha, com a impressora e o material que você cadastrou.</p>
-          </div>
-          <div class="conta">
-            <dl>
-              <dt>Material</dt><dd>R$ 43,83</dd>
-              <dt>Energia</dt><dd>R$ 4,81</dd>
-              <dt>Desgaste da máquina</dt><dd>R$ 11,54</dd>
-              <dt>Reserva para falhas</dt><dd>R$ 6,02</dd>
-              <dt class="soma">Custo da peça</dt><dd class="soma">R$ 66,20</dd>
-            </dl>
-          </div>
-        </li>
-        <li class="passo">
-          <div class="no">3</div>
-          <div>
-            <h3>Cobre o preço que deixa margem</h3>
-            <p class="explica">Escolha a margem e onde vai vender. O preço já sai com a taxa do canal e os impostos considerados, para o lucro sobrar de verdade.</p>
-          </div>
-          <div class="conta">
-            <dl>
-              <dt>Margem</dt><dd>60%</dd>
-              <dt>Canal</dt><dd>Venda direta</dd>
-              <dt class="soma">Preço de venda</dt><dd class="soma preco">R$ 105,92</dd>
-              <dt>Lucro</dt><dd>R$ 39,72</dd>
-            </dl>
-          </div>
-        </li>
-      </ol>
-      <p class="legenda-exemplo">Exemplo com a impressora e o filamento que o app traz de fábrica. Os seus valores entram no lugar deles.</p>
-    </div>
-  </section>
-
-  <section class="secao" id="recursos">
-    <div class="miolo">
-      <div class="cabeca-secao">
-        <h2>Depois do preço, o resto do negócio</h2>
-        <p>O orçamento vira venda, a venda vira cobrança, e tudo fica registrado.</p>
-      </div>
-      <div class="recursos-area">
-      <figure class="folha-figura">
-        <div class="folha">
-          <img src="assets/orcamento-pdf.png" width="1190" height="1684" loading="lazy" alt="Um orçamento em PDF gerado pelo app: nome da oficina, cliente, a peça com duas partes, prazo, forma de pagamento, desconto e o valor total.">
-        </div>
-        <figcaption>Orçamento em PDF gerado pelo app, pronto para enviar ao cliente.</figcaption>
-      </figure>
-      <div class="recursos">
-        <div class="recurso">
-          <h3>Orçamento em PDF</h3>
-          <p>Com o nome e o logo do seu negócio, pronto para mandar pelo WhatsApp. No programa de Windows, você monta o próprio modelo do documento.</p>
-        </div>
-        <div class="recurso">
-          <h3>Vendas e Pix</h3>
-          <p>Registre a venda, gere o código Pix e veja o que entrou, o que falta receber e o lucro do mês.</p>
-        </div>
-        <div class="recurso">
-          <h3>Pedidos</h3>
-          <p>Cada encomenda por etapa, com a data de entrega na agenda.</p>
-        </div>
-        <div class="recurso">
-          <h3>Estoque</h3>
-          <p>Peças prontas com foto e quantidade, para saber o que já dá para entregar.</p>
-        </div>
-        <div class="recurso">
-          <h3>Impressoras e materiais</h3>
-          <p>Cada impressora com potência, valor pago e vida útil. Cada filamento ou resina com o próprio preço.</p>
-        </div>
-        <div class="recurso">
-          <h3>Celular e computador</h3>
-          <p>Com o Pro, os dados sincronizam pela sua conta do Google Drive. Nada passa por servidor nosso.</p>
-        </div>
-      </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="secao secao-papel windows" id="windows">
-    <div class="miolo">
-      <div>
-        <div class="cabeca-secao">
-          <h2>No computador, com a tela inteira</h2>
-          <p>O mesmo Calc 3D, para quem comprou o Pro, com o que pede tela grande.</p>
-        </div>
-        <ul class="lista-windows">
-          <li>Anexe vários arquivos do fatiador de uma vez. Cada um vira uma peça, com material, impressora e custo próprios.</li>
-          <li>Monte o modelo do seu orçamento em PDF arrastando blocos, com marca d'água se quiser.</li>
-          <li>Os mesmos dados do celular: impressoras, materiais, histórico, vendas e modelos.</li>
-        </ul>
+      <div class="telas" id="telas">
+        <figure id="tela-oficina" role="tabpanel" aria-labelledby="aba-oficina" class="ativa">
+          <img src="assets/programa-oficina.jpg" width="1440" height="900" loading="lazy" alt="A Oficina 3D com um vaso espiral e uma engrenagem abertos, as ferramentas à esquerda e o tamanho, o peso e o custo à direita.">
+          <figcaption><b>Prepare a peça antes de fatiar.</b> Abra STL, conserte, corte, una e pinte, já vendo o peso e o custo.</figcaption>
+        </figure>
+        <figure id="tela-calculadora" role="tabpanel" aria-labelledby="aba-calculadora">
+          <img src="assets/programa-calculadora.jpg" width="1440" height="900" loading="lazy" alt="Três arquivos do fatiador anexados, cada um com material, impressora e custo, e o preço de venda à direita.">
+          <figcaption><b>Solte vários arquivos do fatiador de uma vez.</b> Cada um vira uma peça, com material, impressora e custo próprios.</figcaption>
+        </figure>
+        <figure id="tela-vendas" role="tabpanel" aria-labelledby="aba-vendas">
+          <img src="assets/programa-vendas.jpg" width="1440" height="900" loading="lazy" alt="O Caixa no computador, com o saldo do mês, o que foi recebido, os gastos por categoria e o lucro.">
+          <figcaption><b>O mês inteiro numa tela só.</b> Saldo, gastos por categoria e o que ainda falta receber.</figcaption>
+        </figure>
+        <figure id="tela-editor" role="tabpanel" aria-labelledby="aba-editor">
+          <img src="assets/programa-editor.jpg" width="1440" height="900" loading="lazy" alt="O editor de modelo do orçamento: a folha A4 à esquerda e a lista de blocos à direita.">
+          <figcaption><b>Monte o seu modelo de orçamento.</b> Arraste os blocos pela folha e ponha a sua marca d'água.</figcaption>
+        </figure>
       </div>
 
-      <div class="baixar">
-        <h3>Calc 3D para Windows</h3>
-        <p class="versao">Versão 3.2.1 · Windows 10 e 11, 64 bits · 119 MB</p>
-        <a class="botao botao-principal" href="https://github.com/axiomcalculator3d/calc3d/releases/latest/download/Calc3D-Setup.exe">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
-          Baixar o instalador
-        </a>
-        <p class="requer">Requer o Pro comprado na Google Play. Precisa de 4 GB de memória e 500 MB livres. O Java já vem no instalador.</p>
-        <ol class="instalar">
-          <li><span><b>Abra o instalador.</b> Um arquivo só, com tudo que o programa usa.</span></li>
-          <li><span><b>Aceite a licença e escolha a pasta.</b> Você decide onde instalar.</span></li>
-          <li><span><b>Entre com a conta do Pro.</b> A mesma conta Google da compra libera o programa.</span></li>
+      <details class="instalar">
+        <summary>Como instalar</summary>
+        <ol>
+          <li><b>Abra o instalador.</b> O Windows pode avisar que protegeu o computador, porque o instalador ainda não tem certificado de assinatura. Clique em “Mais informações” e depois em “Executar assim mesmo”.</li>
+          <li><b>Aceite a licença e escolha a pasta.</b> Precisa de 4 GB de memória e 500 MB livres.</li>
+          <li><b>Entre com a conta do Pro.</b> A mesma conta Google da compra libera o programa.</li>
         </ol>
-        <p class="aviso-windows">O Windows pode avisar que protegeu o computador, porque o instalador ainda não tem certificado de assinatura. Clique em “Mais informações” e depois em “Executar assim mesmo”.</p>
-      </div>
-
-      <div class="galeria">
-        <figure class="larga">
-          <div class="janela">
-            <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Oficina 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-            <img src="assets/programa-oficina.jpg" width="1440" height="900" loading="lazy" alt="A Oficina 3D com um vaso espiral e uma engrenagem abertos, as ferramentas à esquerda e o tamanho, o peso e o custo à direita.">
-          </div>
-          <figcaption>A Oficina 3D: abra, conserte, corte e una as peças em STL, já vendo o peso e o custo.</figcaption>
-        </figure>
-        <figure>
-          <div class="janela">
-            <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Calc 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-            <img src="assets/programa-editor.png" width="1440" height="900" loading="lazy" alt="O editor de modelo do orçamento: a folha A4 à esquerda e a lista de blocos à direita.">
-          </div>
-          <figcaption>O editor de modelo: arraste os blocos pela folha e salve o seu estilo de orçamento.</figcaption>
-        </figure>
-        <figure>
-          <div class="janela">
-            <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Calc 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
-            <img src="assets/programa-vendas.png" width="1440" height="900" loading="lazy" alt="O painel de vendas do programa de Windows, com o saldo do mês, o que foi recebido e o lucro.">
-          </div>
-          <figcaption>O painel de vendas: saldo do mês, o que entrou, o que falta receber e o lucro.</figcaption>
-        </figure>
-      </div>
+      </details>
     </div>
   </section>
 
-  <section class="secao" id="planos">
+  <section class="planos" id="planos">
     <div class="miolo">
-      <div class="cabeca-secao">
-        <h2>Comece grátis</h2>
-        <p>A calculadora completa não pede cartão e não vira demonstração depois de uma semana. O Pro libera o negócio inteiro.</p>
+      <div class="cabeca">
+        <h2>Comece grátis. O Pro libera o negócio inteiro.</h2>
       </div>
-      <div class="planos">
-        <div class="plano">
-          <h3>Grátis</h3>
-          <p class="resumo">Para descobrir quanto custa cada impressão.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Custo de material, energia, desgaste e falhas</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>FDM e resina no mesmo app</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Duas impressoras de fábrica, que você pode editar</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Funciona sem internet: a conta é feita no aparelho</li>
-          </ul>
-          <a class="botao botao-secundario" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Instalar grátis</a>
-        </div>
-        <div class="plano plano-pro">
-          <h3>Pro</h3>
-          <p class="resumo">Compra única ou plano mensal. Uma compra libera o celular e o computador.</p>
-          <ul>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Impressoras e materiais sem limite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Orçamento em PDF e envio pelo WhatsApp</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Canais de venda, impostos e custos extras</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Vendas, despesas e lucro líquido</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Pedidos por etapa, agenda e histórico sem limite</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Backup automático no seu Google Drive</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Programa de Windows incluído, sem pagar de novo</li>
-          </ul>
-          <a class="botao botao-principal" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Ver o Pro na Google Play</a>
-          <p class="letra-miuda">A compra é feita na Google Play, e o valor aparece lá na moeda do seu país. Na compra única, as atualizações futuras vêm incluídas.</p>
-        </div>
-      </div>
+      <table>
+        <thead>
+          <tr>
+            <td></td>
+            <th scope="col"><span>Grátis</span><small>Para saber o custo</small></th>
+            <th scope="col" class="pro"><span>Pro</span><small>Compra única ou mensal</small></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Custo de material, energia, desgaste e falhas</th><td><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">FDM e resina, até sem internet</th><td><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">Impressoras e materiais</th><td>Os de fábrica</td><td class="pro">Sem limite</td></tr>
+          <tr><th scope="row">Canais de venda, impostos e custos extras</th><td><span class="nao" role="img" aria-label="Não"></span></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">Orçamento em PDF e histórico</th><td><span class="nao" role="img" aria-label="Não"></span></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">Vendas, pedidos, agenda e estoque</th><td><span class="nao" role="img" aria-label="Não"></span></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">Cópia automática no seu Google Drive</th><td><span class="nao" role="img" aria-label="Não"></span></td><td class="pro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Sim"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></td></tr>
+          <tr><th scope="row">Programa de Windows</th><td><span class="nao" role="img" aria-label="Não"></span></td><td class="pro">Incluído</td></tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td></td>
+            <td><a class="botao botao-secundario" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Instalar</a></td>
+            <td class="pro"><a class="botao botao-principal" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Ver o Pro</a></td>
+          </tr>
+        </tfoot>
+      </table>
+      <p class="letra-miuda">A compra é feita na Google Play, e o valor aparece lá na moeda do seu país. Na compra única, as atualizações futuras vêm incluídas.</p>
     </div>
   </section>
 
-  <section class="secao secao-papel" id="duvidas">
+  <section class="perguntas" id="duvidas">
     <div class="miolo">
-      <div class="cabeca-secao">
+      <div class="cabeca">
         <h2>Dúvidas</h2>
+        <p>Não achou a resposta? <a href="mailto:axiomcalculator3d@gmail.com">Escreva para o suporte.</a></p>
       </div>
       <div class="duvidas">
         <details>
@@ -513,22 +548,21 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
         </details>
         <details>
           <summary>E se eu trocar de celular?</summary>
-          <p>Com o Pro, o backup automático guarda seus dados no seu Google Drive. Entre com a mesma conta no aparelho novo e impressoras, materiais, vendas, pedidos e histórico voltam.</p>
+          <p>Com o Pro, a cópia automática guarda seus dados no seu Google Drive. Entre com a mesma conta no aparelho novo e impressoras, materiais, vendas, pedidos e histórico voltam.</p>
         </details>
         <details>
           <summary>Meus dados ficam com vocês?</summary>
-          <p>Não. A conta é feita no aparelho, até sem internet, e o backup vai para o seu próprio Google Drive.</p>
+          <p>Não. A conta é feita no aparelho, até sem internet, e a cópia vai para o seu próprio Google Drive.</p>
         </details>
       </div>
     </div>
   </section>
 
-  <section class="chamada">
+  <section class="fecho">
     <div class="miolo">
-      <h2>Quanto custa a sua próxima impressão?</h2>
-      <div class="acoes">
-        <a class="botao botao-principal" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Instalar grátis no Google Play</a>
-        <a class="botao botao-secundario" href="https://github.com/axiomcalculator3d/calc3d/releases/latest/download/Calc3D-Setup.exe">Baixar para Windows</a>
+      <div class="fecho-caixa">
+        <h2>Quanto custa a sua próxima impressão?</h2>
+        <a class="botao botao-claro" href="https://play.google.com/store/apps/details?id=com.calc3d.nativeapp">Instalar grátis no Google Play</a>
       </div>
     </div>
   </section>
@@ -536,9 +570,8 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
 
 <footer class="rodape">
   <div class="miolo">
-    <div class="fio-rodape" aria-hidden="true"></div>
     <div>
-      <a class="marca" href="#inicio"><img src="assets/icone-512.png" alt="" width="34" height="34">Calc 3D</a>
+      <a class="marca" href="#inicio"><img src="assets/icone-512.png" alt="" width="36" height="36">Calc 3D</a>
       <p>Para quem vende o que imprime. Android e Windows, em seis idiomas.</p>
     </div>
     <nav aria-label="Legal e suporte">
@@ -553,10 +586,174 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
 </footer>
 
 <script>
-  const cabecalho = document.getElementById('cabecalho');
-  const marcar = () => cabecalho.classList.toggle('rolou', window.scrollY > 8);
-  window.addEventListener('scroll', marcar, { passive: true });
-  marcar();
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)');
+  const real = (v) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  /* A conta é a do app, com o material e a impressora de fábrica. */
+  const contar = (gramas, horas, margem) => {
+    const material = gramas / 1000 * 150, energia = horas * 0.15 * 1.25, desgaste = horas * 0.45;
+    const falhas = (material + energia + desgaste) * 0.1, custo = material + energia + desgaste + falhas;
+    return { material, energia, desgaste, falhas, lucro: custo * margem / 100, preco: custo * (1 + margem / 100) };
+  };
+  const horasEscritas = (h) => Math.floor(h) + 'h' + (h % 1 ? String(Math.round(h % 1 * 60)).padStart(2, '0') : '');
+  const controles = ['peso', 'tempo', 'margem'].map($);
+  const fatias = [...$('faixa').children];
+
+  function mostrar(quanto) {
+    const [g, h, m] = controles.map((c) => +c.value);
+    const r = contar(g * quanto, h * quanto, m);
+    ['material', 'energia', 'desgaste', 'falhas', 'lucro', 'preco'].forEach((k, i) => {
+      $('r-' + k).textContent = real(r[k]);
+      if (i < 5) fatias[i].style.width = (r.preco ? r[k] / r.preco * 100 * quanto : 0) + '%';
+    });
+    $('v-peso').textContent = Math.round(g * quanto) + ' g';
+    $('v-tempo').textContent = horasEscritas(Math.round(h * quanto * 2) / 2);
+    $('v-margem').textContent = m + '%';
+    if (quanto === 1) controles.forEach((c) => c.setAttribute('aria-valuetext', $('v-' + c.id).textContent));
+    controles.forEach((c) => c.style.setProperty('--ate', (c.value - c.min) / (c.max - c.min) * 100 + '%'));
+  }
+
+  /* O vaso: cada camada é um anel de oito gomos, um pouco mais torcido que o de baixo. */
+  const CAMADAS = 92, LADOS = 120, ALTO = 120, COS = 0.95, SEN = 0.31;
+  const peca = $('peca'), bico = $('bico'), pontos = Math.min(2, devicePixelRatio || 1), MAIOR = 1.16;
+  let p = peca.getContext('2d'), molde = null; const b = bico.getContext('2d');
+  let larg = 0, alt = 0, mm = 1, meio = 0, chao = 0, tamanho = 1, feitas = 0;
+  const raio = (t, a) => (30 + 13 * Math.sin(Math.PI * (0.12 + 0.88 * t))) * (1 + 0.075 * Math.cos(8 * (a - 1.1 * t)));
+  const ponto = (t, a, menos = 0) => {
+    const r = (raio(t, a) - menos) * tamanho;
+    return [meio + r * Math.cos(a) * mm, chao - t * ALTO * tamanho * COS * mm + r * Math.sin(a) * SEN * mm];
+  };
+  const anel = (t, menos) => { p.beginPath(); for (let i = 0; i < LADOS; i++) p.lineTo(...ponto(t, i / LADOS * 2 * Math.PI, menos)); p.closePath(); };
+
+  function mesa() {
+    p.clearRect(0, 0, larg, alt);
+    const l = 53 * mm, f = l * SEN * 1.05;
+    const chapa = (dy) => { p.beginPath(); p.moveTo(meio - l * 1.22, chao + dy); p.lineTo(meio - l * .1, chao - f * 1.22 + dy); p.lineTo(meio + l * 1.22, chao + dy); p.lineTo(meio + l * .1, chao + f * 1.22 + dy); p.closePath(); };
+    p.lineJoin = 'round'; p.lineWidth = 12;
+    p.save(); p.shadowColor = 'rgba(122,52,16,.35)'; p.shadowBlur = 34; p.shadowOffsetY = 18; chapa(9); p.fillStyle = p.strokeStyle = '#E8C9B0'; p.fill(); p.stroke(); p.restore();
+    chapa(0); p.fillStyle = p.strokeStyle = '#FFFFFF'; p.fill(); p.stroke();
+    const s = 46 * mm * tamanho, luz = p.createRadialGradient(0, 0, 0, 0, 0, s);
+    luz.addColorStop(0, 'rgba(90,45,20,.42)'); luz.addColorStop(.7, 'rgba(90,45,20,.22)'); luz.addColorStop(1, 'rgba(90,45,20,0)');
+    p.save(); p.translate(meio + 6 * mm, chao + 2 * mm); p.scale(1, SEN * 1.1); p.fillStyle = luz; p.fillRect(-s, -s, 2 * s, 2 * s); p.restore();
+  }
+
+  function camada(k) {
+    const t0 = k / CAMADAS, t1 = (k + 1) / CAMADAS;
+    for (let i = 0; i < LADOS; i++) {
+      const a = i / LADOS * 2 * Math.PI, d = 2 * Math.PI / LADOS, c = a + d / 2;
+      const inclina = (raio(t0, c + .02) - raio(t0, c - .02)) / .04 / raio(t0, c), n = c - Math.atan(inclina);
+      if (Math.sin(n) < -.12) continue;
+      const luz = Math.max(0, Math.cos(n - 2.15)) * .62 + Math.max(0, Math.cos(n - .5)) * .16 + .42;
+      p.beginPath(); p.moveTo(...ponto(t0, a - d * .2)); p.lineTo(...ponto(t0, a + d * 1.2)); p.lineTo(...ponto(t1, a + d * 1.2)); p.lineTo(...ponto(t1, a - d * .2)); p.closePath();
+      p.fillStyle = `rgb(${31 * luz + 12 * luz | 0},${176 * luz | 0},${190 * luz | 0})`; p.fill();
+    }
+    // O risco entre uma camada e outra, como numa peça de verdade.
+    p.beginPath(); for (let i = 0; i <= LADOS / 2; i++) p.lineTo(...ponto(t0, i / LADOS * 2 * Math.PI)); p.strokeStyle = 'rgba(4,48,54,.26)'; p.lineWidth = Math.max(.6, mm * .22); p.stroke();
+    anel(t1, 0); p.fillStyle = '#35B9C6'; p.fill();
+    if (k > 3) {
+      anel(t1, 2.8); const y = chao - t1 * ALTO * tamanho * COS * mm, f = 40 * SEN * mm * tamanho, g = p.createLinearGradient(0, y - f, 0, y + f);
+      g.addColorStop(0, '#13757F'); g.addColorStop(1, '#06343A'); p.fillStyle = g; p.fill();
+    }
+  }
+
+  function ate(quantas) { if (quantas < feitas) { mesa(); feitas = 0; } while (feitas < quantas) camada(feitas++); }
+
+  function desenharBico(t, a, sobe) {
+    b.clearRect(0, 0, larg, alt); if (sobe >= 1) return;
+    const [x, y0] = ponto(t, a, 1.4), y = y0 - sobe * 70; b.globalAlpha = 1 - sobe;
+    b.fillStyle = '#E2A93B'; b.beginPath(); b.moveTo(x - 2.4, y); b.lineTo(x + 2.4, y); b.lineTo(x + 9, y - 13); b.lineTo(x - 9, y - 13); b.fill();
+    b.fillStyle = '#B87D1E'; b.fillRect(x - 11, y - 20, 22, 8);
+    b.fillStyle = '#3A2014'; b.beginPath(); b.roundRect(x - 20, y - 44, 40, 25, 5); b.fill();
+    b.fillStyle = '#EA580C'; b.beginPath(); b.roundRect(x + 6, y - 36, 9, 9, 3); b.fill();
+    b.fillStyle = '#C9B3A3'; b.fillRect(x - 5, y - 66, 10, 22);
+    b.globalAlpha = 1;
+  }
+
+  let quadro = 0, imprimindo = false;
+  function imprimir() {
+    cancelAnimationFrame(quadro); ajustar();
+    imprimindo = true; feitas = 0; mesa(); mostrar(0); $('preco').classList.remove('pronto');
+    const dura = 4600; let inicio = 0;
+    const passo = (agora) => {
+      inicio ||= agora; const x = Math.min(1, (agora - inicio) / dura), q = x * x * (3 - 2 * x) * .35 + x * .65;
+      ate(Math.round(q * CAMADAS)); mostrar(q);
+      // Para quem pediu menos movimento no aparelho, a peça cresce sem o bico correndo em volta.
+      if (!calmo.matches) desenharBico(q, x * 74, 0);
+      if (x < 1) quadro = requestAnimationFrame(passo);
+      else { imprimindo = false; mostrar(1); $('preco').classList.add('pronto'); if (calmo.matches) return; let s = 0; const some = () => { s += .05; desenharBico(1, 74, s); if (s < 1) quadro = requestAnimationFrame(some); }; some(); }
+    };
+    quadro = requestAnimationFrame(passo);
+  }
+  function pronta() { cancelAnimationFrame(quadro); imprimindo = false; b.clearRect(0, 0, larg, alt); feitas = 0; mesa(); ate(CAMADAS); mostrar(1); }
+
+  function ajustar() {
+    const c = { width: peca.clientWidth, height: peca.clientHeight };
+    larg = c.width; alt = c.height; meio = larg / 2;
+    for (const tela of [peca, bico]) { tela.width = Math.round(larg * pontos); tela.height = Math.round(alt * pontos); tela.getContext('2d').setTransform(pontos, 0, 0, pontos, 0, 0); }
+    mm = Math.min(larg / 146, (alt - 130) / 160); chao = alt - 24 * mm - 70;
+    tamanho = medida(); molde = null;
+  }
+  const medida = () => Math.min(MAIOR, Math.max(.52, Math.cbrt(+controles[0].value / 120)));
+
+  /* Enquanto o dedo arrasta o peso, estica um vaso já desenhado; ao soltar, imprime no tamanho certo. */
+  function esticar() {
+    if (!molde) {
+      const mesaDaVez = p; molde = peca.cloneNode(); p = molde.getContext('2d'); p.setTransform(pontos, 0, 0, pontos, 0, 0);
+      tamanho = MAIOR; for (let k = 0; k < CAMADAS; k++) camada(k); p = mesaDaVez;
+    }
+    tamanho = medida(); mesa(); const e = tamanho / MAIOR;
+    p.drawImage(molde, meio * (1 - e), chao * (1 - e), larg * e, alt * e); feitas = CAMADAS;
+  }
+
+  /* Mexer nos controles refaz a conta na hora; o peso também muda o tamanho da peça. */
+  let pedido = 0;
+  controles.forEach((c) => c.addEventListener('input', () => {
+    if (imprimindo) pronta();
+    $('preco').classList.remove('pronto'); mostrar(1);
+    if (c.id === 'peso' && !pedido) pedido = requestAnimationFrame(() => { pedido = 0; esticar(); });
+  }));
+  controles[0].addEventListener('change', () => { cancelAnimationFrame(pedido); pedido = 0; ajustar(); pronta(); });
+  $('de-novo').addEventListener('click', imprimir);
+  let antes = 0;
+  new ResizeObserver(() => { const l = Math.round(peca.parentElement.clientWidth); if (antes && l !== antes && !imprimindo) { ajustar(); pronta(); } antes = l; }).observe(peca.parentElement);
+  ajustar(); mesa(); mostrar(0);
+  const viu = new IntersectionObserver((e) => { if (e[0].isIntersecting) { viu.disconnect(); imprimir(); } }, { threshold: .45 });
+  viu.observe(peca.parentElement);
+
+  /* Topo, fio do caminho e troca de tela do celular */
+  const passos = [...document.querySelectorAll('.passo')], palco = $('palco'), lista = $('passos'), telas = [...palco.querySelectorAll('[data-tela]')];
+  let atual = 0, marcado = false;
+  function rolar() {
+    marcado = false; $('cabecalho').classList.toggle('rolou', scrollY > 8);
+    const l = lista.getBoundingClientRect(), olho = innerHeight * .55; if (l.top > innerHeight || l.bottom < 0) return;
+    lista.style.setProperty('--feito', Math.min(1, Math.max(0, (olho - l.top) / l.height)));
+    let n = 1; passos.forEach((s, i) => { const r = s.getBoundingClientRect(); if (r.top < olho) n = i + 1; });
+    if (n === atual) return; atual = n; palco.dataset.passo = n;
+    passos.forEach((s, i) => { s.classList.toggle('feito', i < n); s.classList.toggle('ativo', i === n - 1); });
+    telas.forEach((t, i) => { t.classList.toggle('passou', i < n - 1); t.classList.toggle('agora', i === n - 1); });
+  }
+  const marcar = () => { if (!marcado) { marcado = true; requestAnimationFrame(rolar); } };
+  addEventListener('scroll', marcar, { passive: true }); addEventListener('resize', marcar);
+  rolar();
+  /* As cinco telas chegam antes da primeira troca, para o celular nunca aparecer vazio. */
+  const perto = new IntersectionObserver((e) => { if (e[0].isIntersecting) { perto.disconnect(); if (palco.offsetWidth) palco.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; }); } }, { rootMargin: '100% 0px' });
+  perto.observe($('caminho'));
+
+  /* As telas do programa de Windows */
+  const abas = [...document.querySelectorAll('[role=tab]')], marcador = document.querySelector('.marcador');
+  function abrir(aba, foco) {
+    abas.forEach((x) => { const sim = x === aba; x.setAttribute('aria-selected', sim); x.tabIndex = sim ? 0 : -1; $(x.getAttribute('aria-controls')).classList.toggle('ativa', sim); });
+    marcador.style.width = aba.offsetWidth + 'px'; marcador.style.transform = `translateX(${aba.offsetLeft}px)`; if (foco) aba.focus();
+  }
+  abas.forEach((aba, i) => {
+    aba.addEventListener('click', () => abrir(aba));
+    aba.addEventListener('keydown', (e) => { const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: abas.length - 1 }[e.key]; if (n !== undefined) { e.preventDefault(); abrir(abas[(n + abas.length) % abas.length], true); } });
+  });
+  const acertar = () => abrir(abas.find((x) => x.getAttribute('aria-selected') === 'true'));
+  acertar(); addEventListener('resize', acertar); document.fonts?.ready.then(acertar);
+})();
 </script>
 </body>
 </html>
