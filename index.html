@@ -164,6 +164,7 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
 /* ===== Windows ===== */
 .windows .miolo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 56px; align-items: start; }
 .galeria { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.galeria .larga { grid-column: 1 / -1; }
 .lista-windows { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
 .lista-windows li { position: relative; padding-left: 22px; }
 .lista-windows li::before { content: ""; position: absolute; left: 0; top: .62em; width: 10px; height: 4px; border-radius: 2px; background: var(--laranja); }
@@ -426,6 +427,13 @@ figcaption { margin-top: 12px; font-size: 14px; color: var(--cinza); }
       </div>
 
       <div class="galeria">
+        <figure class="larga">
+          <div class="janela">
+            <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Oficina 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
+            <img src="assets/programa-oficina.jpg" width="1440" height="900" loading="lazy" alt="A Oficina 3D com um vaso espiral e uma engrenagem abertos, as ferramentas à esquerda e o tamanho, o peso e o custo à direita.">
+          </div>
+          <figcaption>A Oficina 3D: abra, conserte, corte e una as peças em STL, já vendo o peso e o custo.</figcaption>
+        </figure>
         <figure>
           <div class="janela">
             <div class="janela-barra" aria-hidden="true"><img src="assets/icone-512.png" alt="">Calc 3D<span><i>&#8211;</i><i>&#9633;</i><i>&#10005;</i></span></div>
